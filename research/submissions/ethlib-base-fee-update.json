@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-1559 base fee update: exact formula, monotonicity and bounds over EthLib",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, Contribution.result gives the complete characterisation of EthLib.Execution.Fees.BaseFee.calculateBaseFeePerGas, the EIP-1559 base fee update, with zero custom definitions in the statement and dependencies []. For parent gas limit l, parent gas used u, parent base fee f and target t = l / 2: (1) u = t gives exactly f; (2) u > t gives exactly f + max (f * (u - t) / t / 8) 1, so the fee strictly rises; (3) u < t gives exactly f - f * (t - u) / t / 8; (4) the update is monotone nondecreasing in the parent gas used for every fixed l and f; (5) for a valid parent with u <= 2 * t, the result lies between f - f / 8 and f + max (f / 8) 1; (6) for every parent with u <= l, including an odd gas limit whose full block uses 2 * t + 1, the result lies between f - f / 8 and f + max ((f + f / t) / 8) 1. Items (5) and (6) prove the bounds that the pinned module documentation states in comments, and item (4) is the order property fee-market reasoning over EthLib transitions needs.",
+  "novelty": "No credited record in the ResearchV6 ledger characterises calculateBaseFeePerGas: a full scan of all 562 records on 12 Dec 2026 found BaseFee mentions only in frame-fee, settlement and blob-fee results, and no record naming calculateBaseFeePerGas. The pinned EthLib module states the bounds of items (5) and (6) only as documentation comments, with no proofs in EthLib.Execution.Fees. The proof is original, core-Lean only (no Mathlib import), and exports standalone via pnp export-ethlib as an upstream EthLib proof file.",
+  "prior_art": [
+    {
+      "reference": "EIP-1559 specification, base fee check: https://eips.ethereum.org/EIPS/eip-1559#specification",
+      "relationship": "Normative source of the update rule, elasticity multiplier 2 and max change denominator 8 that EthLib formalises; the theorem characterises EthLib's function, not the EIP text."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Execution/Fees/BaseFee.lean module documentation",
+      "relationship": "States the valid-parent and odd-limit bounds in comments; this contribution proves them and adds the exact three-branch formula and monotonicity."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #642, EIP-1559 base fee over many blocks",
+      "relationship": "Adjacent open work on iterated empty-block decay of the base fee; this contribution is the single-step characterisation, monotonicity and bounds, a different statement with no shared proof."
+    },
+    {
+      "reference": "Credited pr-669 checkGasLimit characterisation (225 pts) and pr-686 memoryGasCost formula (150 pts) in the ResearchV6 ledger",
+      "relationship": "Same complete-characterisation shape for neighbouring EthLib fee and gas functions; no overlap in function or statement."
+    }
+  ],
+  "research_direction": "Upstream-ready EthLib fee theorems: exact characterisations and order properties of the EIP-1559 base fee update.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559#specification",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "Normative specification of the base fee update rule, elasticity multiplier 2 and max change denominator 8 that EthLib formalises and this theorem characterises.",
+        "priority_evidence": "EIP-1559 is the long-standing public specification of the update; EthLib cites it in the pinned module documentation."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees/BaseFee.lean",
+        "title": "EthLib Execution Fees BaseFee module at pinned commit 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definition calculateBaseFeePerGas that the theorem characterises; its documentation comments state the bounds proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c on the EthLib pq branch, as recorded in the track Policy v7 stack."
+      }
+    ],
+    "discovery_basis": "Prior-art search on 12 Dec 2026: full ResearchV6 ledger scan via pnp list (562 records) for calculateBaseFeePerGas and BaseFee, plus GitHub search of open and closed pq-evm-blueprints PRs for calculateBaseFeePerGas and basefee. Limits: search covers credited records and PR titles and bodies indexed by GitHub; uncredited in-flight work without those terms would not appear."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-base-fee-update.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-base-fee-update.json --lean, or pnp preflight on the pull request for the hosted Policy v7 6-checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5245f90Ce4b85B377EB0E16731D91eF4804Bf7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original proof written and locally verified against pinned EthLib@7e6e4b91 with Lean 4.36.0; axioms exactly propext, Classical.choice, Quot.sound; no sorry; core tactics only."
+  },
+  "limitations": "Single-step update only: iterated multi-block behaviour, header validity conditions around the update (gas limit closeness, minimum 5000, first London block) and the blob fee market are outside this result. The target-zero corner follows EthLib's natural-number division convention and is covered by the same formulas."
+}
